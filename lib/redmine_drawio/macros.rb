@@ -341,6 +341,9 @@ EOF
             end
         end
 
+        # HTML elements that never have content: the HTML parser accepts them self-closed.
+        HTML_VOID_ELEMENTS = %w(area base br col embed hr img input link meta source track wbr).freeze
+
         class << self
             def dmsf_version
                 Redmine::Plugin.find(:redmine_dmsf).version
@@ -404,6 +407,15 @@ EOF
                             attr.value = '#'
                         end
                     end
+                end
+                # The SVG is inlined in an HTML page, where HTML elements (inside
+                # <foreignObject>) are not closed by `/>`: an empty `<iframe/>` would
+                # swallow the rest of the page. Keep empty elements open/closed, except
+                # void ones such as <br/>, which `</br>` would turn into a second <br>.
+                doc.xpath('.//*[not(node())]').each do |node|
+                    next if HTML_VOID_ELEMENTS.include?(node.name.downcase)
+
+                    node.add_child(Nokogiri::XML::Text.new('', doc.document))
                 end
                 localSvg = doc.to_s
                 # Work only on the root <svg ...> tag, so that the attributes of
