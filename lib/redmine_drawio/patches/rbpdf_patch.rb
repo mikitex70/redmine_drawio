@@ -27,4 +27,6 @@ module RedmineDrawio
   end
 end
 
-Redmine::Export::PDF::ITCPDF.prepend(RedmineDrawio::Patches::RbpdfPatch)
+# Redmine 5.0 and later resolve these attachment URLs themselves (redmine/redmine@e551c0cb),
+# and newer releases also reject files that are not images: falling back here would bypass that check.
+Redmine::Export::PDF::ITCPDF.prepend(RedmineDrawio::Patches::RbpdfPatch) if Redmine::VERSION::MAJOR < 5
