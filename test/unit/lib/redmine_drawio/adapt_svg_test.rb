@@ -92,5 +92,30 @@ module RedmineDrawio
       assert_not_includes result, 'height="74px"'
     end
 
+    # The HTML parser treats `<iframe ... />` as an unclosed opening tag that
+    # swallows the rest of the SVG
+    def test_does_not_self_close_iframe
+      svg = '<svg xmlns="http://www.w3.org/2000/svg">' \
+            '<foreignObject><body xmlns="http://www.w3.org/1999/xhtml">' \
+            '<iframe src="https://example.org/"></iframe>' \
+            '</body></foreignObject>' \
+            '<text x="0" y="0">trailing</text>' \
+            '</svg>'
+      result = Macros.adaptSvg(svg, nil)
+      assert_no_match(%r{<iframe[^>]*/>}, result, 'iframe must not be self-closed')
+      assert_includes result, '</iframe>'
+      assert_includes result, 'trailing', 'trailing markup must survive serialization'
+    end
+
+    # The HTML parser reads `</br>` as a second line break
+    def test_keeps_void_elements_self_closed
+      svg = '<svg xmlns="http://www.w3.org/2000/svg">' \
+            '<foreignObject><div xmlns="http://www.w3.org/1999/xhtml">line 1<br/>line 2</div></foreignObject>' \
+            '</svg>'
+      result = Macros.adaptSvg(svg, nil)
+      assert_includes result, 'line 1<br/>line 2'
+      assert_not_includes result, '</br>'
+    end
+
   end
 end
