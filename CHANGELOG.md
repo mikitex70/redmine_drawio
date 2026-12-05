@@ -1,6 +1,19 @@
 # Changelog
 
 
+## v1.5.10 (2026-12-05)
+
+### New
+
+* Drawio buttons in the visual editor of redmine_wysiwyg_editor 0.202+ (TinyMCE 5+) [Vincent]
+
+### Fix
+
+* Do not self-close empty HTML elements in inlined SVG diagrams. [Vincent]
+
+* Do not bypass the image type check of Redmine core. [Vincent]
+
+
 ## v1.5.9 (2026-11-21)
 
 ### Fix
